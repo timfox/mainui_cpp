@@ -369,7 +369,8 @@ static void Localize_AddToDictionary( const char *name, const char *lang )
 	 * (probe 224842 stuck after "localization begin"); builtins + seeds cover
 	 * New Game / play-start. */
 	if( !strcmp( name, "gameui" )
-		|| ( EngFuncs::GetCvarFloat( "gc_menuplaystart" ) >= 1.0f
+		|| ( ( EngFuncs::GetCvarFloat( "gc_menuplaystart" ) >= 1.0f
+			|| EngFuncs::GetCvarFloat( "gc_menuauto" ) >= 1.0f )
 			&& ( !strcmp( name, "valve" ) || !strcmp( name, "mainui" )) ) )
 	{
 		Con_Printf( "Xash3D GameCube: localization skip %s (MEM1; builtins cover menu)\n",

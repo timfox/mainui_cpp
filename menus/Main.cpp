@@ -44,6 +44,12 @@ static bool UI_IsDayOfDefeat()
 		|| !stricmp( gMenu.m_gameinfo.title, "Day of Defeat" );
 }
 
+static bool UI_IsLostCoast()
+{
+	return !stricmp( gMenu.m_gameinfo.gamefolder, "lostcoast" )
+		|| !stricmp( gMenu.m_gameinfo.title, "LOST COAST" );
+}
+
 /*
 =================
 MOHAA room menu
@@ -402,9 +408,15 @@ void CMenuMain::_Init( void )
 	/* -gcmenuplaystart already tips MEM1 before UI_Main_Menu; btn_*.tga
 	 * strips (~36 KiB decode each) hung ImageLib with no further OSREPORT
 	 * (probes 220253/221435). Text buttons still confirm New Game. */
-	const bool leanMenuArt = EngFuncs::GetCvarFloat( "gc_menuplaystart" ) >= 1.0f;
+	/* Lost Coast has no Half-Life button strips or WON banner on the disc.
+	 * The words are text on the coast plate. The plate itself still loads:
+	 * skipping it is the menuplaystart cvar, not this flag. */
+	const bool leanMenuArt = EngFuncs::GetCvarFloat( "gc_menuplaystart" ) >= 1.0f
+		|| UI_IsLostCoast();
 	if( leanMenuArt )
 		uiStatic.renderPicbuttonText = true;
+	if( UI_IsLostCoast() )
+		Con_Printf( "Xash3D GameCube: Lost Coast title menu (retail plate, text buttons)\n" );
 #else
 	const bool leanMenuArt = false;
 #endif
@@ -480,7 +492,7 @@ void CMenuMain::_Init( void )
 
 	saveRestore.iFlags |= QMF_NOTIFY;
 
-	quit.SetNameAndStatus( "Quit", "Quit playing Half-Life." );
+	quit.SetNameAndStatus( "Quit", UI_IsLostCoast() ? "Stop playing Lost Coast." : "Quit playing Half-Life." );
 #if XASH_GAMECUBE
 	if( !leanMenuArt )
 		quit.SetPicture( "resource/gc_menu/btn_quit.tga" );
@@ -616,7 +628,7 @@ void CMenuMain::VidInit( bool connected )
 		{
 			saveRestore.SetNameAndStatus( "Save\\Load Game", "Load a saved game, save the current game." );
 #if XASH_GAMECUBE
-			if( EngFuncs::GetCvarFloat( "gc_menuplaystart" ) < 1.0f )
+			if( EngFuncs::GetCvarFloat( "gc_menuplaystart" ) < 1.0f && !UI_IsLostCoast() )
 				saveRestore.SetPicture( "resource/gc_menu/btn_save_load_game.tga" );
 			else
 				saveRestore.SetPicture( (const char *)NULL );
@@ -662,7 +674,7 @@ void CMenuMain::VidInit( bool connected )
 #endif
 			saveRestore.SetNameAndStatus( "Find servers", "" );
 #if XASH_GAMECUBE
-			if( UI_IsDayOfDefeat() || EngFuncs::GetCvarFloat( "gc_menuplaystart" ) >= 1.0f )
+			if( UI_IsDayOfDefeat() || UI_IsLostCoast() || EngFuncs::GetCvarFloat( "gc_menuplaystart" ) >= 1.0f )
 				saveRestore.SetPicture( (const char *)NULL );
 			else
 				saveRestore.SetPicture( "resource/gc_menu/btn_load_game.tga" );
@@ -699,7 +711,7 @@ void CMenuMain::VidInit( bool connected )
 		{
 			saveRestore.SetNameAndStatus( "Load Game", "Load a previously saved game." );
 #if XASH_GAMECUBE
-			if( EngFuncs::GetCvarFloat( "gc_menuplaystart" ) < 1.0f )
+			if( EngFuncs::GetCvarFloat( "gc_menuplaystart" ) < 1.0f && !UI_IsLostCoast() )
 				saveRestore.SetPicture( "resource/gc_menu/btn_load_game.tga" );
 			else
 				saveRestore.SetPicture( (const char *)NULL );
@@ -708,7 +720,7 @@ void CMenuMain::VidInit( bool connected )
 #endif
 			saveRestore.onReleased = UI_LoadGame_Menu;
 			newGame.SetNameAndStatus( "New Game", "Start a new single player game." );
-			quit.SetNameAndStatus( "Quit", "Quit playing Half-Life." );
+			quit.SetNameAndStatus( "Quit", UI_IsLostCoast() ? "Stop playing Lost Coast." : "Quit playing Half-Life." );
 		}
 		configuration.SetNameAndStatus( "Options", UI_IsDayOfDefeat() ? "" : "Change game settings, configure controls." );
 
@@ -755,6 +767,8 @@ void CMenuMain::VidInit( bool connected )
 	quit.SetVisibility( !connected );
 	if( UI_IsDayOfDefeat() && !connected )
 		quit.SetVisibility( false );
+	if( UI_IsLostCoast() )
+		hazardCourse.SetVisibility( false );
 	if( bTrainMap )
 		hazardCourse.SetVisibility( !connected && gMenu.m_gameinfo.gamemode != GAME_MULTIPLAYER_ONLY );
 }
