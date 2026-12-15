@@ -9,6 +9,9 @@ cursor are its buttons. Without the file the stock page shows.
 	options    ui/options_main.urc: the desk with Advanced, Audio, Controls and Video
 	gametype   ui/multiplayerstart.urc: Free-For-All, Team-Match, Round and Objective, which
 	           lead on to Create Server
+	multiplayer ui/multiplayer.urc: the war room's Multiplayer door (player options, start a
+	           server, join one, disconnect)
+	records    ui/war_records.urc: the war records desk (load/save, personal records)
 
 The file is the war room's format (Main.cpp) plus the page picture:
 
@@ -137,6 +140,13 @@ static void UI_MohaaGameType( int type )
 	UI_CreateGameForm_Menu();
 }
 
+static void UI_MohaaDisconnect( void )
+{
+	// retail: "disconnect; pushmenu multiplayer". The page is already showing.
+	if( CL_IsActive( ))
+		EngFuncs::ClientCmd( false, "disconnect\n" );
+}
+
 static void UI_MohaaGameTypeFFA( void ) { UI_MohaaGameType( 1 ); }
 static void UI_MohaaGameTypeTeam( void ) { UI_MohaaGameType( 2 ); }
 static void UI_MohaaGameTypeRound( void ) { UI_MohaaGameType( 3 ); }
@@ -168,6 +178,22 @@ void CMenuMohaaPage::Action( CMenuMohaaSpot &item, const char *action )
 		item.onReleased = UI_MohaaGameTypeRound;
 	else if( !stricmp( action, "obj" ))
 		item.onReleased = UI_MohaaGameTypeObj;
+	// multiplayer: the Multiplayer door
+	else if( !stricmp( action, "mpoptions" ))
+		item.onReleased = UI_PlayerSetup_Menu;
+	else if( !stricmp( action, "start" ))
+		item.onReleased = UI_CreateGame_Menu;	// the game type cards, then Create Server
+	else if( !stricmp( action, "join" ))
+		item.onReleased = UI_InternetGames_Menu;
+	else if( !stricmp( action, "disconnect" ))
+		item.onReleased = UI_MohaaDisconnect;
+	// records: the war records desk
+	else if( !stricmp( action, "loadsave" ))
+	{
+		item.onReleased = UI_SaveLoad_Menu;	// saves need the game dll
+		if( !EngFuncs::CheckGameDll() || gMenu.m_gameinfo.gamemode == GAME_MULTIPLAYER_ONLY )
+			item.SetGrayed( true );
+	}
 	else
 		item.SetGrayed( true );
 }
@@ -306,11 +332,11 @@ void CMenuMohaaPage::Hide( void )
 }
 
 /* Two pages at most, kept out of the small GameCube menu heap like Create Server. */
-#define MOHAA_PAGES 2
+#define MOHAA_PAGES 4
 alignas( CMenuMohaaPage ) static unsigned char mohaaPageStorage[MOHAA_PAGES][sizeof( CMenuMohaaPage )];
 static CMenuMohaaPage *mohaaPages[MOHAA_PAGES];
 static bool mohaaPageMissing[MOHAA_PAGES];
-static const char *mohaaPageNames[MOHAA_PAGES] = { "options", "gametype" };
+static const char *mohaaPageNames[MOHAA_PAGES] = { "options", "gametype", "multiplayer", "records" };
 
 /*
 =================
@@ -339,6 +365,11 @@ bool UI_MohaaPage_Menu( const char *name )
 		}
 		mohaaPages[i] = p;
 	}
+	// A page covered by this one doesn't draw, so it can't see it is covered: let its picture go
+	// now. The war room and one page are all the CMPR pictures the engine keeps room for.
+	for( int j = 0; j < MOHAA_PAGES; j++ )
+		if( j != i && mohaaPages[j] )
+			mohaaPages[j]->Release();
 	mohaaPages[i]->Show();
 	return true;
 }
