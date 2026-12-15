@@ -129,19 +129,35 @@ private:
 	CMenuMohaaSpot mohaaResume;
 };
 
+bool UI_MohaaPage_Menu( const char *name );
+
+// The Multiplayer door and the war records desk open MOHAA's own pages when the SD card has them
+// (mohaa_multiplayer.txt, mohaa_records.txt), else the stock lists.
+static void UI_MohaaMultiplayer_Menu( void )
+{
+	if( !UI_MohaaPage_Menu( "multiplayer" ))
+		UI_InternetGames_Menu();
+}
+
+static void UI_MohaaRecords_Menu( void )
+{
+	if( !UI_MohaaPage_Menu( "records" ))
+		UI_SaveLoad_Menu();
+}
+
 void CMenuMain::MohaaAction( CMenuMohaaSpot &item, const char *action )
 {
 	if( !stricmp( action, "newgame" ))
 		item.onReleased = ( gMenu.m_gameinfo.gamemode == GAME_MULTIPLAYER_ONLY || UI_IsDayOfDefeat() || !gMenu.m_gameinfo.startmap[0] )
 			? UI_CreateGame_Menu : UI_NewGame_Menu;
 	else if( !stricmp( action, "multiplayer" ))
-		item.onReleased = UI_InternetGames_Menu;
+		item.onReleased = UI_MohaaMultiplayer_Menu;
 	else if( !stricmp( action, "options" ))
 		item.onReleased = UI_Options_Menu;
 	else if( !stricmp( action, "records" ))
 	{
 		// War records: MOHAA's load/save and medal case. Saves need the game dll.
-		item.onReleased = UI_SaveLoad_Menu;
+		item.onReleased = UI_MohaaRecords_Menu;
 		if( !EngFuncs::CheckGameDll() || gMenu.m_gameinfo.gamemode == GAME_MULTIPLAYER_ONLY )
 			item.SetGrayed( true );
 	}
