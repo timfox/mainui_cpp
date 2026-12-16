@@ -476,15 +476,21 @@ void UI_LoadSaveGame_Menu( bool saveMode )
 	if( gMenu.m_gameinfo.gamemode == GAME_MULTIPLAYER_ONLY )
 	{
 		// completely ignore save\load menus for multiplayer_only
+		Con_Printf( "Load/Save: not in a multiplayer-only game\n" );
 		return;
 	}
 
-	if( !EngFuncs::CheckGameDll( )) return;
+	if( !EngFuncs::CheckGameDll( ))
+	{
+		Con_Printf( "Load/Save: no game dll\n" );
+		return;
+	}
 
 	UI_LoadSaveGame_Precache();
 	menu_loadgame->Show();
 	menu_loadgame->SetSaveMode( saveMode );
 	menu_loadgame->UpdateList();
+	Con_Printf( "Load/Save: %s list shown\n", saveMode ? "save" : "load" );
 }
 
 void UI_LoadSaveGame_Shutdown( void )
