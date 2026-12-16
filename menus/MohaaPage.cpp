@@ -23,6 +23,34 @@ The file is the war room's format (Main.cpp) plus the page picture:
 */
 
 #include "Framework.h"
+
+/*
+The pages only show from content mohaa-gc's converter writes, so on the GameCube only the MOHAA
+build (gamedir mohaa, XASH_MOHAA_GAMECUBE) carries them. Everywhere else on the Cube the stock
+pages show, and the pages' storage (four pages, ~7 KiB each) and the menus they open (Player
+Setup and its colour picker, ~30 KiB of code) stay out of MEM1: the DoD capture route lost
+~68 KiB of free heap when the Multiplayer and war records pages were added.
+*/
+#if XASH_GAMECUBE && !( defined( XASH_MOHAA_GAMECUBE ) && XASH_MOHAA_GAMECUBE )
+#define MAINUI_MOHAA_PAGES 0
+#else
+#define MAINUI_MOHAA_PAGES 1
+#endif
+
+#if !MAINUI_MOHAA_PAGES
+
+bool UI_MohaaPage_Menu( const char *name )
+{
+	(void)name;
+	return false;
+}
+
+void UI_MohaaPages_Release( void )
+{
+}
+
+#else // MAINUI_MOHAA_PAGES
+
 #include "MohaaRoom.h"
 #include <new>
 
@@ -424,3 +452,5 @@ static void UI_MohaaPages_Shutdown( void )
 static void UI_MohaaPages_Precache( void ) { }
 static void UI_MohaaPages_Show( void ) { UI_MohaaPage_Menu( "options" ); }
 ADD_MENU4( menu_mohaapages, UI_MohaaPages_Precache, UI_MohaaPages_Show, UI_MohaaPages_Shutdown );
+
+#endif // MAINUI_MOHAA_PAGES
