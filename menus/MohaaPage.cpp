@@ -147,6 +147,16 @@ static void UI_MohaaDisconnect( void )
 		EngFuncs::ClientCmd( false, "disconnect\n" );
 }
 
+static void UI_MohaaLoadSave( void )
+{
+	// retail's load/save list. Out of a game there is nothing to save: go straight to the saved
+	// games, as the stock menu does (the Save/Load chooser did not open from the war records desk).
+	if( CL_IsActive( ))
+		UI_SaveLoad_Menu();
+	else
+		UI_LoadGame_Menu();
+}
+
 static void UI_MohaaGameTypeFFA( void ) { UI_MohaaGameType( 1 ); }
 static void UI_MohaaGameTypeTeam( void ) { UI_MohaaGameType( 2 ); }
 static void UI_MohaaGameTypeRound( void ) { UI_MohaaGameType( 3 ); }
@@ -190,7 +200,7 @@ void CMenuMohaaPage::Action( CMenuMohaaSpot &item, const char *action )
 	// records: the war records desk
 	else if( !stricmp( action, "loadsave" ))
 	{
-		item.onReleased = UI_SaveLoad_Menu;	// saves need the game dll
+		item.onReleased = UI_MohaaLoadSave;	// saves need the game dll
 		if( !EngFuncs::CheckGameDll() || gMenu.m_gameinfo.gamemode == GAME_MULTIPLAYER_ONLY )
 			item.SetGrayed( true );
 	}
