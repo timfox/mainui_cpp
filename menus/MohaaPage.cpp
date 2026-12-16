@@ -151,6 +151,7 @@ static void UI_MohaaLoadSave( void )
 {
 	// retail's load/save list. Out of a game there is nothing to save: go straight to the saved
 	// games, as the stock menu does (the Save/Load chooser did not open from the war records desk).
+	Con_Printf( "MOHAA menu: Load/Save (in a game: %d)\n", CL_IsActive( ));
 	if( CL_IsActive( ))
 		UI_SaveLoad_Menu();
 	else
