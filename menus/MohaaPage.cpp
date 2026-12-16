@@ -163,6 +163,14 @@ static void UI_MohaaGameTypeTeam( void ) { UI_MohaaGameType( 2 ); }
 static void UI_MohaaGameTypeRound( void ) { UI_MohaaGameType( 3 ); }
 static void UI_MohaaGameTypeObj( void ) { UI_MohaaGameType( 4 ); }
 
+// A grayed spot draws nothing, so the pad must not stop on it: the cursor sat on the war records
+// desk's medal case with nothing lit, and A there did nothing.
+static void UI_MohaaSpotOff( CMenuMohaaSpot &item )
+{
+	item.SetGrayed( true );
+	item.iFlags |= QMF_INACTIVE;
+}
+
 void CMenuMohaaPage::Action( CMenuMohaaSpot &item, const char *action )
 {
 	if( !stricmp( action, "back" ))
@@ -203,10 +211,10 @@ void CMenuMohaaPage::Action( CMenuMohaaSpot &item, const char *action )
 	{
 		item.onReleased = UI_MohaaLoadSave;	// saves need the game dll
 		if( !EngFuncs::CheckGameDll() || gMenu.m_gameinfo.gamemode == GAME_MULTIPLAYER_ONLY )
-			item.SetGrayed( true );
+			UI_MohaaSpotOff( item );
 	}
 	else
-		item.SetGrayed( true );
+		UI_MohaaSpotOff( item );
 }
 
 bool CMenuMohaaPage::Load( const char *name )
